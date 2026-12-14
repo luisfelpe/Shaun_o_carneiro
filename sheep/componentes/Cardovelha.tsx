@@ -7,7 +7,7 @@ type OvelhaProps = {
     brinco: string;
     sexo: string;
     peso: number;
-    GPD: number;
+    GPD?: number;
     status: string;
 }
 export function OvelhaCard({ id, nome, categoria, brinco, sexo, peso, GPD, status }: OvelhaProps) {
@@ -16,7 +16,7 @@ export function OvelhaCard({ id, nome, categoria, brinco, sexo, peso, GPD, statu
             <td style={{ padding: '16px 10px', fontWeight: '700' }}>{brinco}</td>
             <td>{categoria}</td>
             <td>{peso} kg</td>
-            <td>{GPD} kg/dia</td>
+            <td>{GPD ?? 'Não informado'} {GPD !== undefined ? 'kg/dia' : ''}</td>
             <td><span style={{ color: '#16A34A', fontWeight: '600' }}>{status}</span></td>
         </tr>
     );

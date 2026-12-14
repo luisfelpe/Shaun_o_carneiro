@@ -10,6 +10,18 @@
       "GPD": 20,
       "brinco": "OV-001",
       "categoria": "Não informada"
+    },
+    {
+      "id": 2,
+      "nome": "Suffolk",
+      "sexo": "macho",
+      "idade": 3,
+      "status": "true",
+      "peso": 4,
+      "GPD": 6,
+      "brinco": "fg54",
+      "categoria": "Não informada"
     }
-  ]
+  ],
+  "lotes": []
 }

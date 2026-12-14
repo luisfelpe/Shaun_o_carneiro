@@ -1,6 +1,7 @@
+
 import Link from 'next/link';
-import { OvelhaCard } from '@/componentes/Cardovelha'
-import { Animal } from "@/types/Tipos";
+import { OvelhaCard } from '@/componentes/Cardovelha';
+import { Animal } from '@/types/Tipos';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { connection } from 'next/server';
@@ -8,68 +9,144 @@ import { revalidatePath } from 'next/cache';
 
 const dbPath = join(process.cwd(), 'db.json');
 
-async function lerOvelhas(): Promise<Animal[]> {
+type Dados = {
+    ovelhas: Animal[];
+    lotes: unknown[];
+};
+
+async function lerDados(): Promise<Dados> {
     const dados: unknown = JSON.parse(await readFile(dbPath, 'utf8'));
 
     if (!dados || typeof dados !== 'object' || !('ovelhas' in dados) || !Array.isArray(dados.ovelhas)) {
         throw new Error('db.json deve conter uma lista em "ovelhas".');
     }
 
-    return dados.ovelhas as Animal[];
+    const banco = dados as { ovelhas: Animal[]; lotes?: unknown[] };
+
+    return {
+        ovelhas: banco.ovelhas,
+        lotes: banco.lotes ?? [],
+    };
 }
 
 export default async function Dashboard() {
     await connection();
-    const ovelhas = await lerOvelhas();
 
-    async function cadastrar(formData: FormData){
+    const dados = await lerDados();
+    const ovelhas = dados.ovelhas;
+
+    async function cadastrar(formData: FormData) {
         "use server";
 
-        const atuais = await lerOvelhas();
-        const novaOvelha = {
+        const dadosAtuais = await lerDados();
+        const atuais = dadosAtuais.ovelhas;
+
+        const novaOvelha: Animal = {
             id: Math.max(0, ...atuais.map(ovelha => ovelha.id)) + 1,
             nome: String(formData.get('nome') ?? ''),
-            sexo: String(formData.get('sexo') ?? ''),
-            idade: Number(formData.get('idade')),
-            status: String(formData.get('status') ?? ''),
-            peso: Number(formData.get('peso')),
-            GPD: Number(formData.get('gpd')),
             brinco: String(formData.get('brinco') ?? ''),
-            categoria: 'Não informada',
+            raca: String(formData.get('raca') ?? ''),
+            sexo: String(formData.get('sexo') ?? ''),
+            dataNascimento: String(formData.get('dataNascimento') ?? ''),
+            peso: Number(formData.get('peso')),
+            categoria: String(formData.get('categoria') ?? ''),
+            finalidade: String(formData.get('finalidade') ?? ''),
+            GPD: formData.get('gpd') ? Number(formData.get('gpd')) : undefined,
+            status: String(formData.get('status') ?? ''),
         };
 
-        await writeFile(dbPath, JSON.stringify({ ovelhas: [...atuais, novaOvelha] }, null, 2));
+        await writeFile(
+            dbPath,
+            JSON.stringify(
+                { ...dadosAtuais, ovelhas: [...atuais, novaOvelha] },
+                null,
+                2
+            )
+        );
+
         revalidatePath('/lotes');
-    }   
+    }
 
+    return (
+        <>
+            <form action={cadastrar}>
+                <h2>Cadastro de ovinos</h2>
 
+                <label htmlFor="nome">Nome</label>
+                <input type="text" name="nome" id="nome" required />
 
-    return <>
-        <form action={cadastrar}>
-            <input type="text" name="nome" id="nome" placeholder="nome da ovelha"/><br />
-            <input type="text" name="sexo" id="sexo" placeholder="sexo da ovelha"/><br />
-            <label htmlFor="idade">Idade da ovelha</label><input type="number" name="idade" id="idade"/><br />
-            <select name="status" id="status">
-                <option value="true">Ativa</option>
-                <option value="false">Inativa</option>
-            </select><br />
-            <label htmlFor="peso">Peso da ovelha</label><input type="number" name="peso" id="peso"/><br />
-            <label htmlFor="gpd">Produção de leite da ovelha</label><input type="number" name="gpd" id="gpd"/><br />
-            <input type="text" name="brinco" id="brinco" placeholder="Brinco da ovelha"/>
-            
-            <button type="submit">Salvar</button>
-        </form>
+                <label htmlFor="brinco">Identificação (brinco)</label>
+                <input type="text" name="brinco" id="brinco" required />
 
-        <table>
-            <tbody>
-                {ovelhas.map(ovelha => <OvelhaCard key={ovelha.id} {...ovelha} />)}
-            </tbody>
-        </table>
-        
-        <Link href="/geral" style={{ textDecoration: 'none', color: '#EF4444', padding: '12px 16px', fontWeight: '600', fontSize: '15px' }}>🚪 Retornar</Link>
-    </>;
+                <label htmlFor="raca">Raça</label>
+                <select name="raca" id="raca" required>
+                    <option value="">Selecione a raça</option>
+                    <option value="Suffolk">Suffolk</option>
+                    <option value="Dorper">Dorper</option>
+                    <option value="Santa Inês">Santa Inês</option>
+                    <option value="Ile de France">Ile de France</option>
+                    <option value="Texel">Texel</option>
+                    <option value="Lacaune">Lacaune</option>
+                    <option value="Somalis Brasileira">Somalis Brasileira</option>
+                    <option value="SRD">Sem raça definida (SRD)</option>
+                    <option value="Outra">Outra</option>
+                </select>
+
+                <label htmlFor="sexo">Sexo</label>
+                <select name="sexo" id="sexo" required>
+                    <option value="">Selecione</option>
+                    <option value="macho">Macho</option>
+                    <option value="fêmea">Fêmea</option>
+                </select>
+
+                <label htmlFor="dataNascimento">Data de nascimento</label>
+                <input type="date" name="dataNascimento" id="dataNascimento" required />
+
+                <label htmlFor="peso">Peso atual (kg)</label>
+                <input type="number" name="peso" id="peso" min="0" step="0.1" required />
+
+                <label htmlFor="categoria">Categoria zootécnica</label>
+                <select name="categoria" id="categoria" required>
+                    <option value="">Selecione</option>
+                    <option value="Cordeiro(a)">Cordeiro(a)</option>
+                    <option value="Borrego(a)">Borrego(a)</option>
+                    <option value="Ovelha">Ovelha</option>
+                    <option value="Carneiro">Carneiro</option>
+                    <option value="Capão">Capão</option>
+                </select>
+
+                <label htmlFor="finalidade">Finalidade</label>
+                <select name="finalidade" id="finalidade" required>
+                    <option value="">Selecione</option>
+                    <option value="Corte">Corte</option>
+                    <option value="Reprodução">Reprodução</option>
+                </select>
+
+                <label htmlFor="gpd">Ganho de peso diário (GPD)</label>
+                <input type="number" name="gpd" id="gpd" min="0" step="0.001" />
+
+                <label htmlFor="status">Status</label>
+                <select name="status" id="status">
+                    <option value="true">Ativo</option>
+                    <option value="false">Inativo</option>
+                </select>
+
+                <button type="submit">Salvar animal</button>
+            </form>
+
+            <h2>Animais cadastrados</h2>
+
+            <table>
+                <tbody>
+                    {ovelhas.map(ovelha => (
+                        <OvelhaCard key={ovelha.id} {...ovelha} />
+                    ))}
+                </tbody>
+            </table>
+
+            <Link href="/geral" style={{ textDecoration: 'none', color: '#EF4444', padding: '12px 16px', fontWeight: '600', fontSize: '15px' }}>
+                🚪 Retornar
+            </Link>
+        </>
+    );
 }
-
-
-
-    
