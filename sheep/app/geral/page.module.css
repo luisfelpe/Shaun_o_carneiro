@@ -1,0 +1,354 @@
+.dashboard {
+  min-height: 100vh;
+  display: flex;
+  background: #f3f4f6;
+  color: #111827;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.sidebar {
+  width: 280px;
+  min-height: 100vh;
+  padding: 35px 24px;
+  display: flex;
+  flex: 0 0 280px;
+  flex-direction: column;
+  background: #111827;
+  color: #fff;
+}
+
+.brand {
+  margin: 0 0 45px 10px;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.navigation {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.navLink {
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: #9ca3af;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.navLink:hover {
+  background: #1f2937;
+  color: #fff;
+}
+
+.navActive,
+.navActive:hover {
+  background: #16a34a;
+  color: #fff;
+  font-weight: 700;
+}
+
+.logout {
+  padding: 12px 16px;
+  color: #f87171;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.logout:hover {
+  color: #fecaca;
+}
+
+.main {
+  min-width: 0;
+  flex: 1;
+  padding: 40px;
+}
+
+.header {
+  margin-bottom: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.header h1 {
+  margin: 0;
+  color: #111827;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.header p {
+  margin: 4px 0 0;
+  color: #4b5563;
+  font-size: 15px;
+}
+
+.season {
+  padding: 10px 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.metrics {
+  margin-bottom: 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+
+.animalsCard {
+  min-width: 0;
+  padding: 28px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
+}
+
+.tableHeading h2 {
+  margin: 0;
+  color: #111827;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.tableHeading p {
+  margin: 6px 0 20px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.controls {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.searchLabel,
+.filterLabel {
+  display: grid;
+  gap: 6px;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.searchLabel {
+  min-width: min(280px, 100%);
+  flex: 1 1 280px;
+}
+
+.filterLabel {
+  min-width: 150px;
+}
+
+.searchLabel input,
+.filterLabel select {
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #111827;
+  font: inherit;
+  font-size: 13px;
+}
+
+.searchLabel input::placeholder {
+  color: #6b7280;
+}
+
+.attentionButton,
+.clearButton {
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #374151;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.attentionButton:hover,
+.clearButton:hover {
+  border-color: #9ca3af;
+  background: #f9fafb;
+}
+
+.attentionActive {
+  border-color: #d97706;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.resultCount {
+  margin: 10px 0;
+  color: #4b5563;
+  font-size: 12px;
+}
+
+.tableScroll {
+  overflow-x: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.animalsTable {
+  width: 100%;
+  min-width: 1050px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.animalsTable th {
+  padding: 12px 10px;
+  border-bottom: 2px solid #e5e7eb;
+  background: #f9fafb;
+  color: #4b5563;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.animalsTable td {
+  padding: 13px 10px;
+  border-bottom: 1px solid #f3f4f6;
+  color: #111827;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.animalsTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.animalsTable tbody tr:hover {
+  background: #f9fcf9;
+}
+
+.animalsTable th:first-child,
+.animalsTable td:first-child {
+  padding-left: 14px;
+}
+
+.emptyState {
+  padding: 28px !important;
+  color: #4b5563 !important;
+  text-align: center;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dashboard :focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (max-width: 850px) {
+  .sidebar {
+    width: 230px;
+    flex-basis: 230px;
+    padding: 28px 16px;
+  }
+
+  .main {
+    padding: 28px 22px;
+  }
+}
+
+@media (max-width: 650px) {
+  .dashboard {
+    display: block;
+  }
+
+  .sidebar {
+    width: auto;
+    min-height: 0;
+    padding: 18px 14px 12px;
+  }
+
+  .brand {
+    margin: 0 0 15px 5px;
+  }
+
+  .navigation {
+    flex: none;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 5px;
+  }
+
+  .navLink {
+    padding: 10px 11px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .logout {
+    margin-top: 8px;
+    padding: 7px 10px;
+    align-self: flex-start;
+    font-size: 12px;
+  }
+
+  .main {
+    padding: 22px 14px;
+  }
+
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 24px;
+  }
+
+  .header h1 {
+    font-size: 25px;
+  }
+
+  .metrics {
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .animalsCard {
+    padding: 20px 14px;
+  }
+
+  .controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .searchLabel,
+  .filterLabel {
+    width: 100%;
+  }
+}
