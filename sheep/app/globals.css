@@ -228,3 +228,43 @@
   }
 }
 
+/* Tabela de animais cadastrados */
+
+.tabela-animais {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 950px;
+}
+
+.tabela-animais th {
+  background: #f0f7f1;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 16px 14px;
+  border-bottom: 2px solid #dce9de;
+  white-space: nowrap;
+}
+
+.tabela-animais td {
+  padding: 16px 14px;
+  color: #4b5563;
+  font-size: 14px;
+  border-bottom: 1px solid #e5e7eb;
+  white-space: nowrap;
+}
+
+.tabela-animais tbody tr:hover {
+  background: #f9fcf9;
+}
+
+.titulo-tabela-animais {
+  color: #166534;
+  font-size: 23px;
+  font-weight: 700;
+  margin: 35px 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid #dce9de;
+  width: 100%;
+}

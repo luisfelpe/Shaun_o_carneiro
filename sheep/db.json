@@ -1,28 +1,6 @@
 {
   "ovelhas": [
     {
-      "id": 1,
-      "nome": "Blob",
-      "sexo": "macho",
-      "idade": 15,
-      "status": "true",
-      "peso": 20,
-      "GPD": 20,
-      "brinco": "OV-001",
-      "categoria": "Não informada"
-    },
-    {
-      "id": 2,
-      "nome": "Suffolk",
-      "sexo": "macho",
-      "idade": 3,
-      "status": "true",
-      "peso": 4,
-      "GPD": 6,
-      "brinco": "fg54",
-      "categoria": "Não informada"
-    },
-    {
       "id": 3,
       "nome": "Shaun",
       "brinco": "fg54",
@@ -73,6 +51,38 @@
       "finalidade": "Corte",
       "loteId": 1,
       "GPD": 1,
+      "status": "true"
+    },
+    {
+      "id": 7,
+      "nome": "mel",
+      "brinco": "EDV",
+      "raca": "Texel",
+      "sexo": "macho",
+      "dataNascimento": "2026-12-04",
+      "peso": 2.3,
+      "categoria": "Carneiro",
+      "finalidade": "Reprodução",
+      "paiId": 3,
+      "maeId": 4,
+      "loteId": 1,
+      "GPD": 0.038,
+      "status": "true"
+    },
+    {
+      "id": 8,
+      "nome": "bob",
+      "brinco": "VDE",
+      "raca": "Santa Inês",
+      "sexo": "macho",
+      "dataNascimento": "2026-12-04",
+      "peso": 2.2,
+      "categoria": "Ovelha",
+      "finalidade": "Corte",
+      "paiId": 3,
+      "maeId": 4,
+      "loteId": 1,
+      "GPD": 0.012,
       "status": "true"
     }
   ],

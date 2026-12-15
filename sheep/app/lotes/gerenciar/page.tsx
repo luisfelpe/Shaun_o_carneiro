@@ -1,5 +1,6 @@
-
+import { BotaoExcluirLote } from '@/componentes/BotaoExcluirLote';
 import Link from 'next/link';
+import { AvisoLote } from '@/componentes/AvisoLote';
 import { connection } from 'next/server';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -49,6 +50,9 @@ const dados: Dados = await lerDados();
 
 const erroIdentificacao =
     parametros.erro === 'identificacao';
+
+const erroLoteComAnimais =
+    parametros.erro === 'lote-possui-animais';
 
 const loteParaEditar =
     dados.lotes.find(
@@ -154,6 +158,44 @@ const loteParaVisualizar =
     revalidatePath('/lotes/gerenciar');
     redirect('/lotes/gerenciar');
 }
+
+async function excluirLote(formData: FormData) {
+    'use server';
+
+    const dadosAtuais = await lerDados();
+    const id = Number(formData.get('id'));
+
+    const possuiAnimais = dadosAtuais.ovelhas.some(
+        animal => animal.loteId === id
+    );
+
+    if (possuiAnimais) {
+        redirect('/lotes/gerenciar?erro=lote-possui-animais');
+    }
+
+    const lotesAtualizados = dadosAtuais.lotes.filter(
+        lote => lote.id !== id
+    );
+
+    if (lotesAtualizados.length === dadosAtuais.lotes.length) {
+        redirect('/lotes/gerenciar');
+    }
+
+    await writeFile(
+        dbPath,
+        JSON.stringify(
+            { ...dadosAtuais, lotes: lotesAtualizados },
+            null,
+            2
+        )
+    );
+
+    revalidatePath('/lotes/gerenciar');
+    revalidatePath('/lotes');
+
+    redirect('/lotes/gerenciar');
+}
+
     return (
 
     <main className="lotes-container">
@@ -161,12 +203,7 @@ const loteParaVisualizar =
             <h1>Controle de Lotes</h1>
             <p>Cadastre, organize e acompanhe os lotes de ovinos.</p>
 
-            {erroIdentificacao && (
-                <p style={{ color: '#B91C1C', padding: '10px' }}>
-                    Essa identificação já está cadastrada. Escolha outra.
-                </p>
-            )}
-
+            
 
 {loteParaEditar && (
     <form action={editarLote} className="animal-form">
@@ -337,6 +374,8 @@ const loteParaVisualizar =
             <div className="lotes-lista">
                 <h2>Lotes cadastrados: {dados.lotes.length}</h2>
 
+                {erroLoteComAnimais && <AvisoLote />}
+
                 {dados.lotes.length === 0 ? (
                     <p>Nenhum lote cadastrado ainda.</p>
                 ) : (
@@ -387,6 +426,13 @@ const loteParaVisualizar =
     <Link href={`/lotes/gerenciar?ver=${lote.id}`}>
         Ver animais
     </Link>
+
+    <BotaoExcluirLote
+    action={excluirLote}
+    id={lote.id}
+/>
+ 
+
 </td>
                                     </tr>
                                 );
@@ -395,6 +441,30 @@ const loteParaVisualizar =
                     </table>
                 )}
             </div>
+
+
+            <div style={{
+                display: 'flex',
+                justifyContent: 'center',
+                margin: '25px 0'
+            }}>
+                <Link
+                    href="/lotes"
+                    style={{
+                        textDecoration: 'none',
+                        color: '#EF4444',
+                        padding: '12px 16px',
+                        fontWeight: '600',
+                        fontSize: '15px'
+                    }}
+                >
+                    🚪 Retornar
+                </Link>
+            </div>
+
+        
+
         </main>
+
     );
 }

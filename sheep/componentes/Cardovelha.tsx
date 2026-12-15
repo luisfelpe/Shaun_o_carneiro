@@ -1,6 +1,11 @@
 import type { Animal } from '@/types/Tipos';
+import Link from 'next/link';
+import { BotaoExcluir } from './BotaoExcluir';
 
-type OvelhaProps = Animal;
+type OvelhaProps = Animal & {
+  excluirAction: (formData: FormData) => Promise<void>;
+  todosAnimais: Animal[];
+};
 
 function calcularIdade(dataNascimento?: string) {
   if (!dataNascimento) return 'Não informada';
@@ -23,6 +28,11 @@ function calcularIdade(dataNascimento?: string) {
 }
 
 export function OvelhaCard({
+  id,
+  excluirAction,
+  todosAnimais = [],
+  paiId,
+  maeId,
   nome,
   brinco,
   raca,
@@ -33,13 +43,21 @@ export function OvelhaCard({
   GPD,
   status,
 }: OvelhaProps) {
+  const pai = todosAnimais.find(animal => animal.id === paiId);
+  const mae = todosAnimais.find(animal => animal.id === maeId);
   const emAtencao = status.toLocaleLowerCase('pt-BR').includes('déficit');
   const textoStatus = status.replace(/^[🟢🟡🔴]\s*/, '');
 
   return (
     <tr>
       <th scope="row">{nome}</th>
-      <td>{brinco}</td>
+            <td>{brinco}</td>
+      <td>
+        {pai ? `${pai.nome} (${pai.brinco})` : 'Não informado'}
+      </td>
+      <td>
+        {mae ? `${mae.nome} (${mae.brinco})` : 'Não informada'}
+      </td>
       <td>{raca ?? 'Não informada'}</td>
       <td>{sexo}</td>
       <td>{calcularIdade(dataNascimento)}</td>
@@ -63,6 +81,13 @@ export function OvelhaCard({
           {status}
         </span>
       </td>
+     <td>
+    <Link href={`/lotes?editar=${id}`}>
+        Editar
+    </Link>
+
+    <BotaoExcluir action={excluirAction} id={id} />
+</td>
     </tr>
   );
 }
