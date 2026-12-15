@@ -1,7 +1,8 @@
-
+import { redirect } from 'next/navigation';
+import { AvisoBrinco } from '@/componentes/AvisoBrinco';
 import Link from 'next/link';
 import { OvelhaCard } from '@/componentes/Cardovelha';
-import { Animal } from '@/types/Tipos';
+import { Animal, Lote } from '@/types/Tipos';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { connection } from 'next/server';
@@ -11,7 +12,7 @@ const dbPath = join(process.cwd(), 'db.json');
 
 type Dados = {
     ovelhas: Animal[];
-    lotes: unknown[];
+    lotes: Lote[];
 };
 
 async function lerDados(): Promise<Dados> {
@@ -21,7 +22,10 @@ async function lerDados(): Promise<Dados> {
         throw new Error('db.json deve conter uma lista em "ovelhas".');
     }
 
-    const banco = dados as { ovelhas: Animal[]; lotes?: unknown[] };
+    const banco = dados as {
+        ovelhas: Animal[];
+        lotes?: Lote[];
+    };
 
     return {
         ovelhas: banco.ovelhas,
@@ -29,47 +33,73 @@ async function lerDados(): Promise<Dados> {
     };
 }
 
-export default async function Dashboard() {
+export default async function Dashboard({
+    searchParams,
+}: {
+    searchParams: Promise<{ erro?: string }>;
+}) {
     await connection();
-
+const parametros = await searchParams;
+const erroBrinco = parametros.erro === 'brinco';
     const dados = await lerDados();
     const ovelhas = dados.ovelhas;
 
-    async function cadastrar(formData: FormData) {
-        "use server";
+    
+async function cadastrar(formData: FormData) {
+    "use server";
 
-        const dadosAtuais = await lerDados();
-        const atuais = dadosAtuais.ovelhas;
+    const dadosAtuais = await lerDados();
+    const atuais = dadosAtuais.ovelhas;
 
-        const novaOvelha: Animal = {
-            id: Math.max(0, ...atuais.map(ovelha => ovelha.id)) + 1,
-            nome: String(formData.get('nome') ?? ''),
-            brinco: String(formData.get('brinco') ?? ''),
-            raca: String(formData.get('raca') ?? ''),
-            sexo: String(formData.get('sexo') ?? ''),
-            dataNascimento: String(formData.get('dataNascimento') ?? ''),
-            peso: Number(formData.get('peso')),
-            categoria: String(formData.get('categoria') ?? ''),
-            finalidade: String(formData.get('finalidade') ?? ''),
-            GPD: formData.get('gpd') ? Number(formData.get('gpd')) : undefined,
-            status: String(formData.get('status') ?? ''),
-        };
+    const brinco = String(formData.get('brinco') ?? '').trim();
 
-        await writeFile(
-            dbPath,
-            JSON.stringify(
-                { ...dadosAtuais, ovelhas: [...atuais, novaOvelha] },
-                null,
-                2
-            )
-        );
+    // Verifica se o brinco já está cadastrado
+    const brincoExiste = atuais.some(
+        ovelha => ovelha.brinco.trim().toLowerCase() === brinco.toLowerCase()
+    );
 
-        revalidatePath('/lotes');
-    }
+    if (brincoExiste) {
+    redirect('/lotes?erro=brinco');
+}
+
+    const novaOvelha: Animal = {
+        id: Math.max(0, ...atuais.map(ovelha => ovelha.id)) + 1,
+        nome: String(formData.get('nome') ?? ''),
+        brinco: brinco,
+        raca: String(formData.get('raca') ?? ''),
+        sexo: String(formData.get('sexo') ?? ''),
+        dataNascimento: String(formData.get('dataNascimento') ?? ''),
+        peso: Number(formData.get('peso')),
+        categoria: String(formData.get('categoria') ?? ''),
+        finalidade: String(formData.get('finalidade') ?? ''),
+        
+        loteId: formData.get('loteId')
+    ? Number(formData.get('loteId'))
+    : null,
+    
+        GPD: formData.get('gpd') ? Number(formData.get('gpd')) : undefined,
+        status: String(formData.get('status') ?? ''),
+        
+    };
+
+    await writeFile(
+        dbPath,
+        JSON.stringify(
+            { ...dadosAtuais, ovelhas: [...atuais, novaOvelha] },
+            null,
+            2
+        )
+    );
+
+    revalidatePath('/lotes');
+    revalidatePath('/lotes/gerenciar');
+}
+
 
     return (
         <>
-            <form action={cadastrar}>
+        {erroBrinco && <AvisoBrinco />}
+            <form action={cadastrar} className="animal-form">
                 <h2>Cadastro de ovinos</h2>
 
                 <label htmlFor="nome">Nome</label>
@@ -122,6 +152,19 @@ export default async function Dashboard() {
                     <option value="Reprodução">Reprodução</option>
                 </select>
 
+                <label htmlFor="loteId">Lote</label>
+<select name="loteId" id="loteId">
+    <option value="">Sem lote</option>
+
+    {dados.lotes
+        .filter(lote => lote.status === 'true')
+        .map(lote => (
+            <option key={lote.id} value={lote.id}>
+                {lote.nome} ({lote.identificacao})
+            </option>
+        ))}
+</select>
+
                 <label htmlFor="gpd">Ganho de peso diário (GPD)</label>
                 <input type="number" name="gpd" id="gpd" min="0" step="0.001" />
 
@@ -134,15 +177,31 @@ export default async function Dashboard() {
                 <button type="submit">Salvar animal</button>
             </form>
 
-            <h2>Animais cadastrados</h2>
+            
+<h2>Animais cadastrados</h2>
 
-            <table>
-                <tbody>
-                    {ovelhas.map(ovelha => (
-                        <OvelhaCard key={ovelha.id} {...ovelha} />
-                    ))}
-                </tbody>
-            </table>
+<table>
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Brinco</th>
+            <th>Raça</th>
+            <th>Sexo</th>
+            <th>Idade</th>
+            <th>Categoria</th>
+            <th>Peso</th>
+            <th>GPD</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {ovelhas.map(ovelha => (
+            <OvelhaCard key={ovelha.id} {...ovelha} />
+        ))}
+    </tbody>
+</table>
+
 
             <Link href="/geral" style={{ textDecoration: 'none', color: '#EF4444', padding: '12px 16px', fontWeight: '600', fontSize: '15px' }}>
                 🚪 Retornar

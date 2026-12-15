@@ -17,6 +17,15 @@ export type Animal = {
     loteId?: number | null;
 };
 
+export type Lote = {
+    id: number;
+    nome: string;
+    identificacao: string;
+    finalidade: string;
+    descricao?: string;
+    status: string;
+};
+
 export type Layout = {
     titulo: string;
     valor: string;

@@ -21,7 +21,55 @@
       "GPD": 6,
       "brinco": "fg54",
       "categoria": "Não informada"
+    },
+    {
+      "id": 3,
+      "nome": "Shaun",
+      "brinco": "fg54",
+      "raca": "Suffolk",
+      "sexo": "macho",
+      "dataNascimento": "2026-09-24",
+      "peso": 0.5,
+      "categoria": "Carneiro",
+      "finalidade": "Reprodução",
+      "status": "true"
+    },
+    {
+      "id": 4,
+      "nome": "lola",
+      "brinco": "67gd",
+      "raca": "Texel",
+      "sexo": "fêmea",
+      "dataNascimento": "2026-10-01",
+      "peso": 1.6,
+      "categoria": "Ovelha",
+      "finalidade": "Corte",
+      "GPD": 0.006,
+      "status": "true"
+    },
+    {
+      "id": 5,
+      "nome": "Reperquilson",
+      "brinco": "HGEV",
+      "raca": "Somalis Brasileira",
+      "sexo": "fêmea",
+      "dataNascimento": "2026-07-29",
+      "peso": 2.1,
+      "categoria": "Carneiro",
+      "finalidade": "Corte",
+      "loteId": 1,
+      "GPD": 0.005,
+      "status": "true"
     }
   ],
-  "lotes": []
+  "lotes": [
+    {
+      "id": 1,
+      "nome": "lote de matrizes",
+      "identificacao": "LT-001",
+      "finalidade": "Reprodução",
+      "descricao": "Resolvido!",
+      "status": "true"
+    }
+  ]
 }
