@@ -40,20 +40,6 @@
       "status": "true"
     },
     {
-      "id": 6,
-      "nome": "sull",
-      "brinco": "360",
-      "raca": "Suffolk",
-      "sexo": "macho",
-      "dataNascimento": "2025-12-01",
-      "peso": 10,
-      "categoria": "Ovelha",
-      "finalidade": "Corte",
-      "loteId": 1,
-      "GPD": 1,
-      "status": "true"
-    },
-    {
       "id": 7,
       "nome": "mel",
       "brinco": "EDV",
