@@ -1,3 +1,4 @@
+'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -126,7 +127,7 @@ export default function CruzamentosPage() {
           borderRadius: '12px',
           border: '1px solid #e5e7eb',
           marginBottom: '28px',
-          boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
+          boxShadow: '0 1px 4px rgba(201, 159, 159, 0.04)',
         }}
       >
         <h2 style={{ fontSize: '18px', marginTop: 0, marginBottom: '16px', color: '#1f2937' }}>

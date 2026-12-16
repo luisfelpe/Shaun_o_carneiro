@@ -1,11 +1,6 @@
 import type { Animal } from '@/types/Tipos';
-import Link from 'next/link';
-import { BotaoExcluir } from './BotaoExcluir';
 
-type OvelhaProps = Animal & {
-  excluirAction: (formData: FormData) => Promise<void>;
-  todosAnimais: Animal[];
-};
+type OvelhaProps = Animal;
 
 function calcularIdade(dataNascimento?: string) {
   if (!dataNascimento) return 'Não informada';
@@ -16,7 +11,6 @@ function calcularIdade(dataNascimento?: string) {
   const hoje = new Date();
   let anos = hoje.getFullYear() - nascimento.getFullYear();
   let meses = hoje.getMonth() - nascimento.getMonth();
-
   if (hoje.getDate() < nascimento.getDate()) meses--;
   if (meses < 0) {
     anos--;
@@ -27,12 +21,17 @@ function calcularIdade(dataNascimento?: string) {
   return `${meses} mês(es)`;
 }
 
+function formatarStatus(status: string) {
+  if (status === 'true') return { texto: 'Ativo', ativo: true, atencao: false };
+  if (status === 'false') return { texto: 'Inativo', ativo: false, atencao: false };
+
+  const texto = status.replace(/^[🟢🟡🔴]\s*/, '');
+  const normalizado = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+  const atencao = normalizado.includes('deficit') || normalizado.includes('nutricional') || normalizado.includes('atencao') || normalizado.includes('alerta') || normalizado.includes('baixo');
+  return { texto: texto || 'Não informado', ativo: false, atencao };
+}
+
 export function OvelhaCard({
-  id,
-  excluirAction,
-  todosAnimais = [],
-  paiId,
-  maeId,
   nome,
   brinco,
   raca,
@@ -43,51 +42,35 @@ export function OvelhaCard({
   GPD,
   status,
 }: OvelhaProps) {
-  const pai = todosAnimais.find(animal => animal.id === paiId);
-  const mae = todosAnimais.find(animal => animal.id === maeId);
-  const emAtencao = status.toLocaleLowerCase('pt-BR').includes('déficit');
-  const textoStatus = status.replace(/^[🟢🟡🔴]\s*/, '');
+  const estado = formatarStatus(status);
 
   return (
     <tr>
-      <th scope="row">{nome}</th>
-            <td>{brinco}</td>
-      <td>
-        {pai ? `${pai.nome} (${pai.brinco})` : 'Não informado'}
-      </td>
-      <td>
-        {mae ? `${mae.nome} (${mae.brinco})` : 'Não informada'}
-      </td>
-      <td>{raca ?? 'Não informada'}</td>
-      <td>{sexo}</td>
+      <th scope="row">{nome || 'Sem nome'}</th>
+      <td>{brinco || 'Não informado'}</td>
+      <td>{raca || 'Não informada'}</td>
+      <td>{sexo || 'Não informado'}</td>
       <td>{calcularIdade(dataNascimento)}</td>
-      <td>{categoria}</td>
-      <td>{peso} kg</td>
-      <td>{GPD ?? 'Não informado'} {GPD !== undefined ? 'kg/dia' : ''}</td>
+      <td>{categoria || 'Não informada'}</td>
+      <td>{Number.isFinite(peso) ? `${peso} kg` : 'Não informado'}</td>
+      <td>{typeof GPD === 'number' && Number.isFinite(GPD) ? `${GPD} kg/dia` : 'Não informado'}</td>
       <td>
         <span
-          aria-label={`Status: ${textoStatus}`}
+          aria-label={`Status: ${estado.texto}`}
           style={{
             display: 'inline-block',
             padding: '5px 9px',
             borderRadius: '20px',
-            backgroundColor: emAtencao ? '#FEF3C7' : '#DCFCE7',
-            color: emAtencao ? '#92400E' : '#166534',
+            backgroundColor: estado.atencao ? '#FEF3C7' : estado.ativo ? '#DCFCE7' : '#F3F4F6',
+            color: estado.atencao ? '#92400E' : estado.ativo ? '#166534' : '#4B5563',
             fontSize: '12px',
             fontWeight: 600,
             whiteSpace: 'nowrap',
           }}
         >
-          {status}
+          {estado.texto}
         </span>
       </td>
-     <td>
-    <Link href={`/lotes?editar=${id}`}>
-        Editar
-    </Link>
-
-    <BotaoExcluir action={excluirAction} id={id} />
-</td>
     </tr>
   );
 }
