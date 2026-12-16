@@ -1,49 +1,27 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { NextResponse } from 'next/server';
-import type { Animal } from '@/types/Tipos';
 
-export const dynamic = 'force-dynamic';
-
-type BancoDados = {
-  ovelhas?: Animal[];
-};
-
-export async function GET() {
+export async function POST(request: Request) {
   try {
-    const caminhosPossiveis = [
-      join(process.cwd(), 'db.json'),
-      join(process.cwd(), 'sheep', 'db.json'),
-    ];
-    let conteudo: string | null = null;
+    const body = await request.json();
+    const { username, password } = body;
 
-    for (const caminho of caminhosPossiveis) {
-      try {
-        conteudo = await readFile(caminho, 'utf8');
-        break;
-      } catch (erro) {
-        if ((erro as NodeJS.ErrnoException).code !== 'ENOENT') throw erro;
-      }
+    // Credenciais de exemplo — substitua por validação real
+    const validUser =[
+    [username === 'Luis' && password === 'felipe'],
+    [username === 'Allana' && password === 'marques'],
+    [username === 'Gabi' && password === 'rebecca'],
+    [username === 'Raira' && password === 'alves']
+  ];
+
+    if (!validUser) {
+      return NextResponse.json({ ok: false, message: 'Credenciais inválidas' }, { status: 401 });
     }
 
-    if (conteudo === null) {
-      return NextResponse.json(
-        { message: 'Não encontrei db.json. Confira se o arquivo está na raiz do projeto ou dentro da pasta sheep.' },
-        { status: 404 },
-      );
-    }
+    // Em uma implementação real, gere um token JWT ou crie sessão
+    const token = 'fake-jwt-token';
 
-    const banco: unknown = JSON.parse(conteudo);
-
-    if (!banco || typeof banco !== 'object' || !Array.isArray((banco as BancoDados).ovelhas)) {
-      return NextResponse.json({ message: 'O db.json foi encontrado, mas precisa conter uma lista "ovelhas".' }, { status: 500 });
-    }
-
-    return NextResponse.json({ ovelhas: (banco as BancoDados).ovelhas ?? [] });
-  } catch (erro) {
-    if (erro instanceof SyntaxError) {
-      return NextResponse.json({ message: 'O arquivo db.json não contém JSON válido.' }, { status: 500 });
-    }
-    return NextResponse.json({ message: 'Não foi possível ler os animais do db.json.' }, { status: 500 });
+    return NextResponse.json({ ok: true, token, user: { name: 'Administrador' } });
+  } catch (err) {
+    return NextResponse.json({ ok: false, message: 'Erro no servidor' }, { status: 500 });
   }
 }
